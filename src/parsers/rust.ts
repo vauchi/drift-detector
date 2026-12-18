@@ -35,7 +35,7 @@ interface SourceAnnotation {
 }
 
 const PATTERNS = {
-  fn: /^(\s*)(pub(?:\(crate\))?\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+(\w+)\s*(?:<[^>]*>)?\s*\(([^)]*)\)/,
+  fn: /^(\s*)(pub(?:\(crate\))?\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+(\w+)\s*(?:<[^>]*>)?\s*\(([^)]*)/,
   struct: /^(\s*)(pub(?:\(crate\))?\s+)?struct\s+(\w+)/,
   enum: /^(\s*)(pub(?:\(crate\))?\s+)?enum\s+(\w+)/,
   trait: /^(\s*)(pub(?:\(crate\))?\s+)?trait\s+(\w+)/,
