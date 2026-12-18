@@ -353,7 +353,9 @@ export class Indexer {
 
       for (const annotation of annotations) {
         // Look up the scenario by name
-        const candidates = scenariosByName.get(scenarioKey(annotation.scenario));
+        const candidates = scenariosByName.get(
+          scenarioKey(annotation.scenario),
+        );
         if (!candidates || candidates.length === 0) continue;
 
         // If there are multiple scenarios with the same name, prefer one

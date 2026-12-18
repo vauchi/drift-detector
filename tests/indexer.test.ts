@@ -414,65 +414,66 @@ Feature: Authentication
     it.each(["User creates a new identity", "user creates a new identity"])(
       "should create covers/covered_by edges when the annotation scenario is %s",
       async (annotationScenario) => {
-      // Create a feature scenario entity
-      const featureFileId = db.insertFile(
-        "/features/identity_management.feature",
-        "fhash",
-        "gherkin",
-      );
-      db.insertEntity(featureFileId, {
-        name: "User creates a new identity",
-        qualifiedName: "Identity Management::User creates a new identity",
-        entityType: "scenario",
-        layer: "feature",
-        startLine: 3,
-        endLine: 7,
-        tags: ["identity"],
-        metadata: {},
-      });
+        // Create a feature scenario entity
+        const featureFileId = db.insertFile(
+          "/features/identity_management.feature",
+          "fhash",
+          "gherkin",
+        );
+        db.insertEntity(featureFileId, {
+          name: "User creates a new identity",
+          qualifiedName: "Identity Management::User creates a new identity",
+          entityType: "scenario",
+          layer: "feature",
+          startLine: 3,
+          endLine: 7,
+          tags: ["identity"],
+          metadata: {},
+        });
 
-      // Create a test entity with @scenario annotation pointing at the above
-      const testFileId = db.insertFile("/tests/identity.rs", "thash", "rust");
-      db.insertEntity(testFileId, {
-        name: "test_create_identity",
-        entityType: "test_fn",
-        layer: "unit_test",
-        startLine: 1,
-        endLine: 10,
-        tags: [],
-        metadata: {
-          scenarioAnnotations: [
-            {
-              feature: "identity_management.feature",
-              scenario: annotationScenario,
-            },
-          ],
-        },
-      });
+        // Create a test entity with @scenario annotation pointing at the above
+        const testFileId = db.insertFile("/tests/identity.rs", "thash", "rust");
+        db.insertEntity(testFileId, {
+          name: "test_create_identity",
+          entityType: "test_fn",
+          layer: "unit_test",
+          startLine: 1,
+          endLine: 10,
+          tags: [],
+          metadata: {
+            scenarioAnnotations: [
+              {
+                feature: "identity_management.feature",
+                scenario: annotationScenario,
+              },
+            ],
+          },
+        });
 
-      const edgeCount = await indexer.buildEdges();
+        const edgeCount = await indexer.buildEdges();
 
-      // Should have at least 2 edges: covers + covered_by
-      expect(edgeCount).toBeGreaterThanOrEqual(2);
+        // Should have at least 2 edges: covers + covered_by
+        expect(edgeCount).toBeGreaterThanOrEqual(2);
 
-      // Verify the test entity has a "covers" edge to the scenario
-      const testEntity = db
-        .getAllEntities()
-        .find((e) => e.name === "test_create_identity");
-      const scenarioEntity = db
-        .getAllEntities()
-        .find((e) => e.name === "User creates a new identity");
-      expect(testEntity).toBeDefined();
-      expect(scenarioEntity).toBeDefined();
+        // Verify the test entity has a "covers" edge to the scenario
+        const testEntity = db
+          .getAllEntities()
+          .find((e) => e.name === "test_create_identity");
+        const scenarioEntity = db
+          .getAllEntities()
+          .find((e) => e.name === "User creates a new identity");
+        expect(testEntity).toBeDefined();
+        expect(scenarioEntity).toBeDefined();
 
-      const edges = db.getEdgesBySourceId(testEntity!.id);
-      const coversEdge = edges.find(
-        (e) => e.edge_type === "covers" && e.target_id === scenarioEntity!.id,
-      );
-      expect(coversEdge).toBeDefined();
-      expect(coversEdge!.confidence).toBe(1.0);
-      expect(coversEdge!.match_method).toBe("explicit");
-    });
+        const edges = db.getEdgesBySourceId(testEntity!.id);
+        const coversEdge = edges.find(
+          (e) => e.edge_type === "covers" && e.target_id === scenarioEntity!.id,
+        );
+        expect(coversEdge).toBeDefined();
+        expect(coversEdge!.confidence).toBe(1.0);
+        expect(coversEdge!.match_method).toBe("explicit");
+      },
+    );
 
     it("should create edges for multiple scenarioAnnotations on one test", async () => {
       // Create two scenario entities
