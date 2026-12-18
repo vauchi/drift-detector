@@ -240,6 +240,41 @@ pub fn undocumented() {
       expect(annotations[0].scenario).toBe("User creates a new identity");
     });
 
+    it("should extract @scenario annotations from Rust doc comments", () => {
+      const code = `/// @scenario: certificate_pinning :: Pin computation is deterministic
+#[test]
+fn certificate_pin_is_deterministic() {
+    assert!(true);
+}
+
+//! @scenario: duress_mode :: The storage file does not reveal whether a duress PIN exists
+#[test]
+fn duress_file_is_indistinguishable() {
+    assert!(true);
+}`;
+      const result = parser.parseFile("/tests/security.rs", code);
+      const certificateTest = result.entities.find(
+        (e) => e.name === "certificate_pin_is_deterministic",
+      );
+      const duressTest = result.entities.find(
+        (e) => e.name === "duress_file_is_indistinguishable",
+      );
+
+      expect(certificateTest!.metadata.scenarioAnnotations).toEqual([
+        {
+          feature: "certificate_pinning",
+          scenario: "Pin computation is deterministic",
+        },
+      ]);
+      expect(duressTest!.metadata.scenarioAnnotations).toEqual([
+        {
+          feature: "duress_mode",
+          scenario:
+            "The storage file does not reveal whether a duress PIN exists",
+        },
+      ]);
+    });
+
     it("should extract multiple @scenario annotations from a single test", () => {
       const code = `    // @scenario: contact_exchange.feature:Successful QR code exchange with proximity
     // @scenario: contact_exchange.feature:Generate exchange QR code

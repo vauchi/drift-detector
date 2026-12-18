@@ -411,7 +411,9 @@ Feature: Authentication
   });
 
   describe("explicit annotation edge building", () => {
-    it("should create covers/covered_by edges from scenarioAnnotations metadata", async () => {
+    it.each(["User creates a new identity", "user creates a new identity"])(
+      "should create covers/covered_by edges when the annotation scenario is %s",
+      async (annotationScenario) => {
       // Create a feature scenario entity
       const featureFileId = db.insertFile(
         "/features/identity_management.feature",
@@ -442,7 +444,7 @@ Feature: Authentication
           scenarioAnnotations: [
             {
               feature: "identity_management.feature",
-              scenario: "User creates a new identity",
+              scenario: annotationScenario,
             },
           ],
         },
