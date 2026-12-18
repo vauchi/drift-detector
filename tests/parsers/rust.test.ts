@@ -275,6 +275,32 @@ fn duress_file_is_indistinguishable() {
       ]);
     });
 
+    it("should extract annotations on multiline parameterized test signatures", () => {
+      const code = `// @scenario: sealed_mailbox :: Encrypted transport is mandatory
+#[rstest]
+#[case::public_address_without_tls("203.0.113.7:8080", false, false)]
+fn tls_is_required_beyond_loopback(
+    #[case] listen_addr: SocketAddr,
+    #[case] tls_verified: bool,
+    #[case] may_listen: bool,
+) {
+    assert!(may_listen);
+}`;
+      const result = parser.parseFile("/tests/it/startup_tests.rs", code);
+      const test = result.entities.find(
+        (e) => e.name === "tls_is_required_beyond_loopback",
+      );
+
+      expect(test).toBeDefined();
+      expect(test!.layer).toBe("unit_test");
+      expect(test!.metadata.scenarioAnnotations).toEqual([
+        {
+          feature: "sealed_mailbox",
+          scenario: "Encrypted transport is mandatory",
+        },
+      ]);
+    });
+
     it("should extract multiple @scenario annotations from a single test", () => {
       const code = `    // @scenario: contact_exchange.feature:Successful QR code exchange with proximity
     // @scenario: contact_exchange.feature:Generate exchange QR code
