@@ -49,7 +49,7 @@ const PATTERNS = {
   useStmt: /^\s*use\s+([\w:]+)/,
   docComment: /^\s*\/\/\/\s?(.*)/,
   moduleDocComment: /^\s*\/\/!\s?(.*)/,
-  scenarioAnnotation: /^\s*\/\/\s*@scenario:\s*(.+)/,
+  scenarioAnnotation: /^\s*\/\/(?:\/|!)?\s*@scenario:\s*(.+)/,
   sourceAnnotation: /^\s*\/\/\s*@source:\s*(.+)/,
 };
 
@@ -89,20 +89,6 @@ export class RustParser implements LayerParser {
       const line = lines[i];
       const lineNum = i + 1;
 
-      // Accumulate /// doc comments
-      const docMatch = line.match(PATTERNS.docComment);
-      if (docMatch) {
-        docCommentLines.push(docMatch[1]);
-        continue;
-      }
-
-      // Accumulate //! module-level doc comments (treated same as ///)
-      const moduleDocMatch = line.match(PATTERNS.moduleDocComment);
-      if (moduleDocMatch) {
-        docCommentLines.push(moduleDocMatch[1]);
-        continue;
-      }
-
       // Accumulate // @scenario: annotations
       const scenarioMatch = line.match(PATTERNS.scenarioAnnotation);
       if (scenarioMatch) {
@@ -115,6 +101,20 @@ export class RustParser implements LayerParser {
             line: lineNum,
           });
         }
+        continue;
+      }
+
+      // Accumulate /// doc comments
+      const docMatch = line.match(PATTERNS.docComment);
+      if (docMatch) {
+        docCommentLines.push(docMatch[1]);
+        continue;
+      }
+
+      // Accumulate //! module-level doc comments (treated same as ///)
+      const moduleDocMatch = line.match(PATTERNS.moduleDocComment);
+      if (moduleDocMatch) {
+        docCommentLines.push(moduleDocMatch[1]);
         continue;
       }
 

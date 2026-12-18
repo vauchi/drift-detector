@@ -48,7 +48,7 @@ docker build .
     expect(result.entities).toHaveLength(1);
     expect(result.entities[0]).toMatchObject({
       name: "docker-smoke",
-      entityType: "script",
+      entityType: "test_suite",
       layer: "e2e_test",
       metadata: {
         scenarioAnnotations: [

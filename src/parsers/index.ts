@@ -9,3 +9,4 @@ export { GherkinParser } from "./gherkin.js";
 export { RustParser } from "./rust.js";
 export { TypeScriptParser } from "./typescript.js";
 export { MarkdownParser } from "./markdown.js";
+export { ScenarioEvidenceParser } from "./scenario-evidence.js";

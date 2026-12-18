@@ -14,6 +14,7 @@ import { GherkinParser } from "./parsers/gherkin.js";
 import { RustParser } from "./parsers/rust.js";
 import { TypeScriptParser } from "./parsers/typescript.js";
 import { MarkdownParser } from "./parsers/markdown.js";
+import { ScenarioEvidenceParser } from "./parsers/scenario-evidence.js";
 import type { LayerParser, EdgeType } from "./types.js";
 import {
   parseTags,
@@ -121,6 +122,7 @@ export class Indexer {
       new RustParser(config),
       new TypeScriptParser(config),
       new MarkdownParser(config),
+      new ScenarioEvidenceParser(),
     ];
   }
 
@@ -312,6 +314,8 @@ export class Indexer {
     matched: Set<string>,
   ): number {
     let count = 0;
+    const scenarioKey = (name: string): string =>
+      name.trim().replace(/\s+/g, " ").toLowerCase();
 
     // Build a lookup of scenario entities by name for efficient matching
     const scenariosByName = new Map<
@@ -324,9 +328,10 @@ export class Indexer {
         (entity.entity_type === "scenario" ||
           entity.entity_type === "scenario_outline")
       ) {
-        const arr = scenariosByName.get(entity.name) || [];
+        const key = scenarioKey(entity.name);
+        const arr = scenariosByName.get(key) || [];
         arr.push(entity);
-        scenariosByName.set(entity.name, arr);
+        scenariosByName.set(key, arr);
       }
     }
 
@@ -348,7 +353,7 @@ export class Indexer {
 
       for (const annotation of annotations) {
         // Look up the scenario by name
-        const candidates = scenariosByName.get(annotation.scenario);
+        const candidates = scenariosByName.get(scenarioKey(annotation.scenario));
         if (!candidates || candidates.length === 0) continue;
 
         // If there are multiple scenarios with the same name, prefer one
